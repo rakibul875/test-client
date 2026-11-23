@@ -1,4 +1,4 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import {
   ApiResponse,
   AuthResponse,
@@ -11,33 +11,43 @@ import {
   INotification,
   IUser,
   PaginatedResponse,
-} from '@/types/banking';
+} from "@/types/banking";
 
 export const bankApi = createApi({
-  reducerPath: 'bankApi',
+  reducerPath: "bankApi",
   baseQuery: fetchBaseQuery({
-    baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api',
+    baseUrl: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api",
     prepareHeaders: (headers) => {
       let token: string | null = null;
-      if (typeof window !== 'undefined') {
-        token = localStorage.getItem('apex_token');
+      if (typeof window !== "undefined") {
+        token = localStorage.getItem("apex_token");
       }
       if (token) {
-        headers.set('Authorization', `Bearer ${token}`);
+        headers.set("Authorization", `Bearer ${token}`);
       }
       return headers;
     },
   }),
-  tagTypes: ['User', 'Account', 'Transaction', 'Request', 'Loan', 'Notification'],
+  tagTypes: [
+    "User",
+    "Account",
+    "Transaction",
+    "Request",
+    "Loan",
+    "Notification",
+  ],
   endpoints: (builder) => ({
     // ================= AUTH ENDPOINTS =================
-    login: builder.mutation<ApiResponse<AuthResponse>, { email: string; password: string }>({
+    login: builder.mutation<
+      ApiResponse<AuthResponse>,
+      { email: string; password: string }
+    >({
       query: (credentials) => ({
-        url: '/auth/login',
-        method: 'POST',
+        url: "/auth/login",
+        method: "POST",
         body: credentials,
       }),
-      invalidatesTags: ['User', 'Account'],
+      invalidatesTags: ["User", "Account"],
     }),
 
     register: builder.mutation<
@@ -52,22 +62,28 @@ export const bankApi = createApi({
       }
     >({
       query: (body) => ({
-        url: '/auth/register',
-        method: 'POST',
+        url: "/auth/register",
+        method: "POST",
         body,
       }),
-      invalidatesTags: ['User', 'Account'],
+      invalidatesTags: ["User", "Account"],
     }),
 
-    getMe: builder.query<ApiResponse<{ user: IUser; accounts: IBankAccount[] }>, void>({
-      query: () => '/auth/me',
-      providesTags: ['User', 'Account'],
+    getMe: builder.query<
+      ApiResponse<{ user: IUser; accounts: IBankAccount[] }>,
+      void
+    >({
+      query: () => "/auth/me",
+      providesTags: ["User", "Account"],
     }),
 
     // ================= CUSTOMER ENDPOINTS =================
-    getCustomerDashboard: builder.query<ApiResponse<CustomerDashboardData>, void>({
-      query: () => '/customer/dashboard',
-      providesTags: ['Account', 'Transaction', 'Loan'],
+    getCustomerDashboard: builder.query<
+      ApiResponse<CustomerDashboardData>,
+      void
+    >({
+      query: () => "/customer/dashboard",
+      providesTags: ["Account", "Transaction", "Loan"],
     }),
 
     transferFunds: builder.mutation<
@@ -88,11 +104,11 @@ export const bankApi = createApi({
       }
     >({
       query: (body) => ({
-        url: '/customer/transfer',
-        method: 'POST',
+        url: "/customer/transfer",
+        method: "POST",
         body,
       }),
-      invalidatesTags: ['Account', 'Transaction', 'Notification'],
+      invalidatesTags: ["Account", "Transaction", "Notification"],
     }),
 
     createCustomerRequest: builder.mutation<
@@ -107,72 +123,97 @@ export const bankApi = createApi({
       }
     >({
       query: (body) => ({
-        url: '/customer/requests',
-        method: 'POST',
+        url: "/customer/requests",
+        method: "POST",
         body,
       }),
-      invalidatesTags: ['Request', 'Account'],
+      invalidatesTags: ["Request", "Account"],
     }),
 
     getCustomerRequests: builder.query<ApiResponse<IRequest[]>, void>({
-      query: () => '/customer/requests',
-      providesTags: ['Request'],
+      query: () => "/customer/requests",
+      providesTags: ["Request"],
     }),
 
     getCustomerTransactions: builder.query<
       ApiResponse<{
         transactions: ITransaction[];
-        pagination: { total: number; page: number; limit: number; totalPages: number };
+        pagination: {
+          total: number;
+          page: number;
+          limit: number;
+          totalPages: number;
+        };
       }>,
-      { search?: string; type?: string; startDate?: string; endDate?: string; page?: number; limit?: number } | void
+      {
+        search?: string;
+        type?: string;
+        startDate?: string;
+        endDate?: string;
+        page?: number;
+        limit?: number;
+      } | void
     >({
       query: (params) => ({
-        url: '/customer/transactions',
+        url: "/customer/transactions",
         params: params || {},
       }),
-      providesTags: ['Transaction'],
+      providesTags: ["Transaction"],
     }),
 
     applyLoan: builder.mutation<
       ApiResponse<ILoan>,
-      { accountId: string; amount: number; termMonths: number; purpose?: string }
+      {
+        accountId: string;
+        amount: number;
+        termMonths: number;
+        purpose?: string;
+      }
     >({
       query: (body) => ({
-        url: '/customer/loans',
-        method: 'POST',
+        url: "/customer/loans",
+        method: "POST",
         body,
       }),
-      invalidatesTags: ['Loan', 'Notification'],
+      invalidatesTags: ["Loan", "Notification"],
     }),
 
     getCustomerLoans: builder.query<ApiResponse<ILoan[]>, void>({
-      query: () => '/customer/loans',
-      providesTags: ['Loan'],
+      query: () => "/customer/loans",
+      providesTags: ["Loan"],
     }),
 
     repayLoan: builder.mutation<
-      ApiResponse<{ paidAmount: number; remainingBalance: number; status: string; reference: string }>,
+      ApiResponse<{
+        paidAmount: number;
+        remainingBalance: number;
+        status: string;
+        reference: string;
+      }>,
       { id: string; accountId?: string; amount?: number }
     >({
       query: ({ id, ...body }) => ({
         url: `/customer/loans/${id}/repay`,
-        method: 'POST',
+        method: "POST",
         body,
       }),
-      invalidatesTags: ['Loan', 'Account', 'Transaction', 'Notification'],
+      invalidatesTags: ["Loan", "Account", "Transaction", "Notification"],
     }),
 
-    getNotifications: builder.query<ApiResponse<{ notifications: INotification[]; unreadCount: number }>, void>({
-      query: () => '/customer/notifications',
-      providesTags: ['Notification'],
+    getNotifications: builder.query<
+      ApiResponse<{ notifications: INotification[]; unreadCount: number }>,
+      void
+    >({
+      query: () => "/customer/notifications",
+      providesTags: ["Notification"],
     }),
 
     markNotificationRead: builder.mutation<ApiResponse<any>, string>({
       query: (id) => ({
         url: `/customer/notifications/${id}/read`,
-        method: 'PATCH',
+        method: "PATCH",
       }),
-      invalidatesTags: ['Notification'],
+      invalidatesTags: ["Notification"],
     }),
 
     // ================= STAFF ENDPOINTS =================
@@ -190,25 +231,30 @@ export const bankApi = createApi({
       }
     >({
       query: (body) => ({
-        url: '/staff/register-customer',
-        method: 'POST',
+        url: "/staff/register-customer",
+        method: "POST",
         body,
       }),
-      invalidatesTags: ['User', 'Account', 'Transaction'],
+      invalidatesTags: ["User", "Account", "Transaction"],
     }),
 
     getStaffCustomers: builder.query<
       ApiResponse<{
         customers: any[];
-        pagination: { total: number; page: number; limit: number; totalPages: number };
+        pagination: {
+          total: number;
+          page: number;
+          limit: number;
+          totalPages: number;
+        };
       }>,
       { search?: string; status?: string; page?: number; limit?: number } | void
     >({
       query: (params) => ({
-        url: '/staff/customers',
+        url: "/staff/customers",
         params: params || {},
       }),
-      providesTags: ['User', 'Account'],
+      providesTags: ["User", "Account"],
     }),
 
     getStaffCustomerById: builder.query<
@@ -221,7 +267,7 @@ export const bankApi = createApi({
       string
     >({
       query: (id) => `/staff/customers/${id}`,
-      providesTags: ['User', 'Account', 'Loan', 'Transaction'],
+      providesTags: ["User", "Account", "Loan", "Transaction"],
     }),
 
     getStaffAccountById: builder.query<
@@ -229,13 +275,18 @@ export const bankApi = createApi({
       string
     >({
       query: (id) => `/staff/accounts/${id}`,
-      providesTags: ['Account', 'Transaction'],
+      providesTags: ["Account", "Transaction"],
     }),
 
     getStaffTransactions: builder.query<
       ApiResponse<{
         transactions: ITransaction[];
-        pagination: { total: number; page: number; limit: number; totalPages: number };
+        pagination: {
+          total: number;
+          page: number;
+          limit: number;
+          totalPages: number;
+        };
       }>,
       {
         search?: string;
@@ -249,90 +300,118 @@ export const bankApi = createApi({
       } | void
     >({
       query: (params) => ({
-        url: '/staff/transactions',
+        url: "/staff/transactions",
         params: params || {},
       }),
-      providesTags: ['Transaction'],
+      providesTags: ["Transaction"],
     }),
 
-    flagTransaction: builder.mutation<ApiResponse<ITransaction>, { id: string; flagReason: string }>({
+    flagTransaction: builder.mutation<
+      ApiResponse<ITransaction>,
+      { id: string; flagReason: string }
+    >({
       query: ({ id, flagReason }) => ({
         url: `/staff/transactions/${id}/flag`,
-        method: 'PATCH',
+        method: "PATCH",
         body: { flagReason },
       }),
-      invalidatesTags: ['Transaction', 'Notification'],
+      invalidatesTags: ["Transaction", "Notification"],
     }),
 
-    getStaffRequests: builder.query<ApiResponse<IRequest[]>, { status?: string; type?: string } | void>({
+    getStaffRequests: builder.query<
+      ApiResponse<IRequest[]>,
+      { status?: string; type?: string } | void
+    >({
       query: (params) => ({
-        url: '/staff/requests',
+        url: "/staff/requests",
         params: params || {},
       }),
-      providesTags: ['Request'],
+      providesTags: ["Request"],
     }),
 
-    getStaffLoans: builder.query<ApiResponse<ILoan[]>, { status?: string } | void>({
+    getStaffLoans: builder.query<
+      ApiResponse<ILoan[]>,
+      { status?: string } | void
+    >({
       query: (params) => ({
-        url: '/staff/loans',
+        url: "/staff/loans",
         params: params || {},
       }),
-      providesTags: ['Loan'],
+      providesTags: ["Loan"],
     }),
 
-    reviewLoanStaff: builder.mutation<ApiResponse<ILoan>, { id: string; staffNotes: string }>({
+    reviewLoanStaff: builder.mutation<
+      ApiResponse<ILoan>,
+      { id: string; staffNotes: string }
+    >({
       query: ({ id, staffNotes }) => ({
         url: `/staff/loans/${id}/review`,
-        method: 'PATCH',
+        method: "PATCH",
         body: { staffNotes },
       }),
-      invalidatesTags: ['Loan', 'Notification'],
+      invalidatesTags: ["Loan", "Notification"],
     }),
 
     // ================= ADMIN ENDPOINTS =================
     getAdminAnalytics: builder.query<ApiResponse<AdminAnalyticsData>, void>({
-      query: () => '/admin/analytics',
-      providesTags: ['User', 'Account', 'Transaction', 'Loan', 'Request'],
+      query: () => "/admin/analytics",
+      providesTags: ["User", "Account", "Transaction", "Loan", "Request"],
     }),
 
     getAdminCustomers: builder.query<
       ApiResponse<{
         customers: any[];
-        pagination: { total: number; page: number; limit: number; totalPages: number };
+        pagination: {
+          total: number;
+          page: number;
+          limit: number;
+          totalPages: number;
+        };
       }>,
       { search?: string; status?: string; page?: number; limit?: number } | void
     >({
       query: (params) => ({
-        url: '/admin/customers',
+        url: "/admin/customers",
         params: params || {},
       }),
-      providesTags: ['User'],
+      providesTags: ["User"],
     }),
 
     updateCustomerStatus: builder.mutation<
       ApiResponse<any>,
-      { id: string; status: 'ACTIVE' | 'INACTIVE' | 'BLOCKED' }
+      { id: string; status: "ACTIVE" | "INACTIVE" | "BLOCKED" }
     >({
       query: ({ id, status }) => ({
         url: `/admin/customers/${id}/status`,
-        method: 'PATCH',
+        method: "PATCH",
         body: { status },
       }),
-      invalidatesTags: ['User', 'Notification'],
+      invalidatesTags: ["User", "Notification"],
     }),
 
     getAdminAccounts: builder.query<
       ApiResponse<{
         accounts: IBankAccount[];
-        pagination: { total: number; page: number; limit: number; totalPages: number };
+        pagination: {
+          total: number;
+          page: number;
+          limit: number;
+          totalPages: number;
+        };
       }>,
-      { search?: string; status?: string; type?: string; page?: number; limit?: number } | void
+      {
+        search?: string;
+        status?: string;
+        type?: string;
+        page?: number;
+        limit?: number;
+      } | void
     >({
       query: (params) => ({
-        url: '/admin/accounts',
+        url: "/admin/accounts",
         params: params || {},
       }),
-      providesTags: ['Account'],
+      providesTags: ["Account"],
     }),
 
     createAccountAdmin: builder.mutation<
@@ -348,59 +427,64 @@ export const bankApi = createApi({
       }
     >({
       query: (body) => ({
-        url: '/admin/accounts',
-        method: 'POST',
+        url: "/admin/accounts",
+        method: "POST",
         body,
       }),
-      invalidatesTags: ['Account', 'Transaction', 'Notification'],
+      invalidatesTags: ["Account", "Transaction", "Notification"],
     }),
 
     updateAccountStatus: builder.mutation<
       ApiResponse<IBankAccount>,
-      { id: string; status: 'ACTIVE' | 'FROZEN' | 'CLOSED' }
+      { id: string; status: "ACTIVE" | "FROZEN" | "CLOSED" }
     >({
       query: ({ id, status }) => ({
         url: `/admin/accounts/${id}/status`,
-        method: 'PATCH',
+        method: "PATCH",
         body: { status },
       }),
-      invalidatesTags: ['Account', 'Notification'],
+      invalidatesTags: ["Account", "Notification"],
     }),
 
     updateAccountLimits: builder.mutation<
       ApiResponse<IBankAccount>,
-      { id: string; dailyLimit?: number; maxSingleLimit?: number; minBalance?: number }
+      {
+        id: string;
+        dailyLimit?: number;
+        maxSingleLimit?: number;
+        minBalance?: number;
+      }
     >({
       query: ({ id, ...body }) => ({
         url: `/admin/accounts/${id}/limits`,
-        method: 'PATCH',
+        method: "PATCH",
         body,
       }),
-      invalidatesTags: ['Account'],
+      invalidatesTags: ["Account"],
     }),
 
     reviewRequestAdmin: builder.mutation<
       ApiResponse<IRequest>,
-      { id: string; status: 'APPROVED' | 'REJECTED'; reviewNotes?: string }
+      { id: string; status: "APPROVED" | "REJECTED"; reviewNotes?: string }
     >({
       query: ({ id, ...body }) => ({
         url: `/admin/requests/${id}/review`,
-        method: 'PATCH',
+        method: "PATCH",
         body,
       }),
-      invalidatesTags: ['Request', 'Account', 'Transaction', 'Notification'],
+      invalidatesTags: ["Request", "Account", "Transaction", "Notification"],
     }),
 
     reviewLoanDecisionAdmin: builder.mutation<
       ApiResponse<ILoan>,
-      { id: string; decision: 'APPROVED' | 'REJECTED'; reviewNotes?: string }
+      { id: string; decision: "APPROVED" | "REJECTED"; reviewNotes?: string }
     >({
       query: ({ id, ...body }) => ({
         url: `/admin/loans/${id}/decision`,
-        method: 'PATCH',
+        method: "PATCH",
         body,
       }),
-      invalidatesTags: ['Loan', 'Account', 'Transaction', 'Notification'],
+      invalidatesTags: ["Loan", "Account", "Transaction", "Notification"],
     }),
   }),
 });

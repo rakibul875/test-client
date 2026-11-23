@@ -77,9 +77,13 @@ export default function RegisterPage() {
       }
     } catch (err: any) {
       console.error('Registration error:', err);
-      setErrorMessage(
-        err?.data?.message || 'Enrollment failed. Please check your information and try again.'
-      );
+      const backendMessage =
+        err?.data?.message ||
+        (typeof err?.data === 'string' ? err.data : null) ||
+        (err?.status === 'FETCH_ERROR' || String(err?.error || '').toLowerCase().includes('fetch')
+          ? 'Cannot connect to backend server at http://localhost:8000. Please ensure the backend is running.'
+          : err?.error || err?.message || 'Enrollment failed. Please check your information and try again.');
+      setErrorMessage(backendMessage);
     }
   };
 
