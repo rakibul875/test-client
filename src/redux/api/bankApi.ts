@@ -37,7 +37,7 @@ export const bankApi = createApi({
     "Notification",
   ],
   endpoints: (builder) => ({
-    // ================= AUTH ENDPOINTS =================
+    // == AUTH ENDPOINTS =================
     login: builder.mutation<
       ApiResponse<AuthResponse>,
       { email: string; password: string }
